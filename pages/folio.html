@@ -86,6 +86,14 @@
             grid-template-columns: auto 1fr auto 1fr;
         }
 
+        .mobile-label {
+            display: none;
+            color: #34EBF7; /* Teal */
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
         /* --- Mobile Responsive Styles --- */
         #mobile-menu-btn {
             display: none;
@@ -167,6 +175,10 @@
 
             .skill-row.header, .attribute-grid-header {
                 display: none !important; /* Hide table headers on mobile */
+            }
+
+            .mobile-label {
+                display: block;
             }
 
             /* Make labels and inputs full width */
@@ -2629,8 +2641,11 @@
                                         ].map(attr => `
                                             <div class="attribute-row ${!attr.sub ? 'primary-attribute' : ''}" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 0.5rem; align-items: center; ${!attr.sub ? 'background: rgba(0,0,0,0.2); padding: 0.25rem; border-radius: 4px;' : ''}">
                                                 <label for="${attr.id}" style="${attr.sub ? 'font-style: italic; padding-left: 1rem;' : 'font-weight: bold;'}">${attr.name}</label>
+                                                <span class="mobile-label">Value</span>
                                                 <input type="number" id="${attr.id}" name="${attr.id}" class="global-form-input attribute-value" style="text-align: center;" value="0">
+                                                <span class="mobile-label">Mod</span>
                                                 <input type="number" id="${attr.id}-mod" name="${attr.id}-mod" class="global-form-input" style="text-align: center;" value="0" readonly>
+                                                <span class="mobile-label">Total</span>
                                                 <input type="number" id="${attr.id}-total" name="${attr.id}-total" class="global-form-input" style="text-align: center; font-weight: bold;" readonly value="0">
                                             </div>
                                         `).join('')}
