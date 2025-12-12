@@ -85,10 +85,151 @@
         .move-sub-grid {
             grid-template-columns: auto 1fr auto 1fr;
         }
+
+        .mobile-label {
+            display: none;
+        }
+
+        /* --- Mobile Responsive Styles --- */
+        #mobile-menu-btn {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            #mobile-menu-btn {
+                display: block !important;
+                font-size: 1.5rem;
+                padding: 0.5rem 1rem;
+                background: var(--dark-bg);
+                border: 1px solid var(--border-blue);
+                color: var(--light-text);
+                border-radius: 4px;
+                cursor: pointer;
+                width: auto !important; /* Override global action-btn width */
+                margin-right: auto;
+            }
+
+            .folio-container {
+                padding: 1rem !important;
+            }
+
+            .app-container {
+                display: block; /* Remove flex */
+            }
+
+            #app-sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                width: 280px;
+                z-index: 1000;
+                background-color: rgba(13, 17, 23, 0.95);
+                backdrop-filter: blur(10px);
+                transform: translateX(-100%);
+                transition: transform 0.3s ease-in-out;
+                border-right: 1px solid var(--border-blue);
+                box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+                padding: 1.5rem;
+                box-sizing: border-box;
+            }
+
+            .sidebar-open #app-sidebar {
+                transform: translateX(0);
+            }
+
+            /* Overlay backdrop when sidebar is open */
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.5);
+                z-index: 999;
+            }
+            .sidebar-open .sidebar-overlay {
+                display: block;
+            }
+
+            /* Stack Grids */
+            .columns-2, .columns-3, .skills-column, .row-2-columns, .perception-container, .stat-sub-grid, .move-sub-grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            /* Stack Rows (Skills, Attacks, etc.) */
+            .skill-row, .attack-grid, .armor-grid, .attribute-row {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 0.25rem !important;
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+                padding-bottom: 0.5rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .skill-row.header, .attribute-grid-header {
+                display: none !important; /* Hide table headers on mobile */
+            }
+
+            /* Make labels and inputs full width */
+            .skill-row label, .attribute-row label {
+                width: 100%;
+                margin-bottom: 0.25rem;
+                font-weight: bold;
+                color: var(--border-blue);
+            }
+
+            .skill-row input, .skill-row select,
+            .attribute-row input,
+            .attack-grid input, .armor-grid input {
+                width: 100%;
+                margin-bottom: 0.25rem;
+                text-align: left !important;
+            }
+
+            /* Adjust folio header */
+            .folio-header {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .attribute-header-row {
+                display: none !important;
+            }
+
+            .mobile-label {
+                display: block;
+                font-size: 0.8rem;
+                color: var(--medium-text);
+                margin-bottom: 0px;
+                margin-top: 4px;
+            }
+
+            .folio-header-left {
+                flex-basis: 100%;
+                display: flex;
+                justify-content: flex-start;
+                align-items: center;
+                margin-bottom: 0.5rem;
+            }
+
+            .folio-header-center, .folio-header-right {
+                flex-basis: 100%;
+                justify-content: center;
+                display: flex;
+            }
+
+            .folio-header-right {
+                justify-content: space-between;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="folio-container">
+        <div id="sidebar-overlay" class="sidebar-overlay"></div>
         <div id="folio-container" class="app-container"></div>
     
         <div id="custom-modal" class="modal-overlay hidden">
@@ -2297,8 +2438,26 @@
             const container = document.getElementById('folio-container');
             if (!container) return;
         
+            // Close sidebar when clicking overlay
+            const sidebarOverlay = document.getElementById('sidebar-overlay');
+            if (sidebarOverlay) {
+                sidebarOverlay.addEventListener('click', () => {
+                    document.body.classList.remove('sidebar-open');
+                });
+            }
+
             container.addEventListener('click', (event) => {
                 const target = event.target;
+
+                if (target.closest('#mobile-menu-btn')) {
+                     document.body.classList.toggle('sidebar-open');
+                     return;
+                }
+
+                // Close sidebar when a tab is clicked on mobile
+                if (target.matches('.sidebar-tab')) {
+                    document.body.classList.remove('sidebar-open');
+                }
         
                 if (target.matches('.file-menu-button')) {
                     event.stopPropagation();
@@ -2417,6 +2576,9 @@
                     <div id="main-content">
                         <header class="folio-header">
                             <div class="folio-header-left">
+                                <button type="button" id="mobile-menu-btn" class="action-btn">
+                                    &#9776;
+                                </button>
                             </div>
                             <div class="folio-header-center">
                                 <button type="button" id="economy-btn" class="action-btn">
@@ -2467,7 +2629,7 @@
                             <div id="core-stats-tab" class="tab-panel">
                                 <section id="attributes-stats-section" class="columns-2">
                                     <div>
-                                        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 0.5rem; text-align: center;">
+                                        <div class="attribute-header-row" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 0.5rem; text-align: center;">
                                             <span style="text-align: left;">Attribute</span>
                                             <span>Value</span>
                                             <span>Mod</span>
@@ -2483,8 +2645,11 @@
                                         ].map(attr => `
                                             <div class="attribute-row ${!attr.sub ? 'primary-attribute' : ''}" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 0.5rem; align-items: center; ${!attr.sub ? 'background: rgba(0,0,0,0.2); padding: 0.25rem; border-radius: 4px;' : ''}">
                                                 <label for="${attr.id}" style="${attr.sub ? 'font-style: italic; padding-left: 1rem;' : 'font-weight: bold;'}">${attr.name}</label>
+                                                <span class="mobile-label">Value</span>
                                                 <input type="number" id="${attr.id}" name="${attr.id}" class="global-form-input attribute-value" style="text-align: center;" value="0">
+                                                <span class="mobile-label">Mod</span>
                                                 <input type="number" id="${attr.id}-mod" name="${attr.id}-mod" class="global-form-input" style="text-align: center;" value="0" readonly>
+                                                <span class="mobile-label">Total</span>
                                                 <input type="number" id="${attr.id}-total" name="${attr.id}-total" class="global-form-input" style="text-align: center; font-weight: bold;" readonly value="0">
                                             </div>
                                         `).join('')}
