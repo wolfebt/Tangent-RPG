@@ -69,7 +69,15 @@ export const callRpgAssistantV3 = onCall(
     {
         timeoutSeconds: 300,
         memory: "512MiB",
-        cors: /.*/,
+        cors: [
+            "https://tangent-rpg-dbm.firebaseapp.com",
+            "https://tangent-rpg-dbm.web.app",
+            "https://tangentsffrpg-db.firebaseapp.com",
+            "https://tangentsffrpg-db.web.app",
+            "https://my-project-36636-tutorial.firebaseapp.com",
+            "https://my-project-36636-tutorial.web.app",
+            /^http:\/\/localhost:\d+$/,
+        ],
     },
     async (request: CallableRequest<{ userPrompt: string, conversationHistory: any[] }>) => {
         console.log("Executing function version V3 (Clean Slate)...");
