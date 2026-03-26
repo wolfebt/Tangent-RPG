@@ -33,12 +33,16 @@ export const setState = (newState) => {
 
 // This function loads the API key from browser storage.
 export function loadApiKey() {
-    const savedKey = localStorage.getItem('mapMakerApiKey');
-    if (savedKey) {
-        apiKey = savedKey;
-        console.log("API Key loaded.");
-    } else {
-        console.log("No API Key found in localStorage.");
+    try {
+        const savedKey = localStorage.getItem('mapMakerApiKey');
+        if (savedKey) {
+            apiKey = savedKey;
+            console.log("API Key loaded.");
+        } else {
+            console.log("No API Key found in localStorage.");
+        }
+    } catch (e) {
+        console.log("Error loading API Key from localStorage:", e);
     }
 }
 
