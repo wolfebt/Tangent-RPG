@@ -36,9 +36,6 @@ export function loadApiKey() {
     const savedKey = localStorage.getItem('mapMakerApiKey');
     if (savedKey) {
         apiKey = savedKey;
-        console.log("API Key loaded.");
-    } else {
-        console.log("No API Key found in localStorage.");
     }
 }
 
