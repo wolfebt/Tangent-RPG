@@ -955,11 +955,10 @@ async function getCollectionOptions(collectionName) {
     if (!appState.authReady) return [];
     if (collectionName === 'all_equipment') {
         const equipmentTypes = ['armoring', 'weaponry', 'mecha', 'gear'];
-        let allOptions = [];
-        for (const type of equipmentTypes) {
+        const allOptions = await Promise.all(equipmentTypes.map(async (type) => {
             const options = await getCollectionOptions(type);
-            allOptions.push({ label: type.toUpperCase(), options });
-        }
+            return { label: type.toUpperCase(), options };
+        }));
         return allOptions;
     }
     if (collectionName === 'skills_meta') {
@@ -970,10 +969,22 @@ async function getCollectionOptions(collectionName) {
     if (collectionName === 'rules_codex') {
         const allEntries = appState.wikiEntries.filter(entry => entry.id !== appState.editingDocId);
 
-        function buildCodexTree(parentName, level) {
-            const children = allEntries.filter(entry => (entry.parent || null) === parentName);
-            let result = [];
+        const childrenMap = new Map();
+        allEntries.forEach(entry => {
+            const parent = entry.parent || null;
+            if (!childrenMap.has(parent)) {
+                childrenMap.set(parent, []);
+            }
+            childrenMap.get(parent).push(entry);
+        });
+
+        for (const children of childrenMap.values()) {
             children.sort((a, b) => (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name));
+        }
+
+        function buildCodexTree(parentName, level) {
+            const children = childrenMap.get(parentName) || [];
+            let result = [];
             for (const child of children) {
                 result.push({ name: child.name, id: child.id, level: level });
                 result = result.concat(buildCodexTree(child.name, level + 1));
