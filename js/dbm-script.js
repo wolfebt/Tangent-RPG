@@ -7,6 +7,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
 import { getFirestore, doc, onSnapshot, collection, addDoc, deleteDoc, updateDoc, getDocs, getDoc, setDoc, setLogLevel, serverTimestamp, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 import { categoryConfig } from '../js/category-config.js';
+import { checkPermissions } from './permissions.js';
 
 // --- Firebase Configuration ---
 const firebaseConfig = {
@@ -60,35 +61,7 @@ const OWNER_UID = "09bdwApxw5UZ9BQTo7LXXdSsqx13";
  * @returns {boolean} - True if the user has permission, false otherwise.
  */
 function hasPermission(action, itemData = null) {
-    const { userRole, userId, devMode } = appState;
-
-    // In GAME MODE (devMode is false), no one can perform create/edit/delete actions.
-    if (!devMode) {
-        return false;
-    }
-
-    // In DEV MODE, apply role-based permissions.
-    switch (action) {
-        case 'create':
-            // Any logged-in, non-anonymous user with sufficient role can create.
-            return userRole === 'owner' || userRole === 'admin' || userRole === 'contributor';
-
-        case 'edit':
-        case 'delete':
-            // Owner and admin can always edit/delete.
-            if (userRole === 'owner' || userRole === 'admin') {
-                return true;
-            }
-            // Contributors can only edit/delete their own items.
-            if (userRole === 'contributor') {
-                return itemData && itemData.creatorId === userId;
-            }
-            // Guests cannot edit/delete.
-            return false;
-
-        default:
-            return false;
-    }
+    return checkPermissions(appState, action, itemData);
 }
 
 // --- Field Order Configuration ---
