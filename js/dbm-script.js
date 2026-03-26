@@ -1700,9 +1700,23 @@ async function openModal(collectionKey, docId = null, data = {}, isEditMode = fa
                     },
                     theme: 'snow'
                 });
-                quill.root.innerHTML = data[fieldKey] || '';
-                hiddenInput.value = data[fieldKey] || '';
-                quill.on('text-change', () => { hiddenInput.value = quill.root.innerHTML; });
+                const sanitize = (content) => {
+                    if (typeof DOMPurify !== 'undefined') {
+                        return DOMPurify.sanitize(content || '');
+                    }
+                    console.error('DOMPurify is missing. Security risk: content not sanitized.');
+                    // Fallback to textContent-like behavior for safety if DOMPurify is missing
+                    const tempDiv = document.createElement('div');
+                    tempDiv.textContent = content || '';
+                    return tempDiv.innerHTML;
+                };
+
+                const sanitizedHtml = sanitize(data[fieldKey]);
+                quill.root.innerHTML = sanitizedHtml;
+                hiddenInput.value = sanitizedHtml;
+                quill.on('text-change', () => {
+                    hiddenInput.value = sanitize(quill.root.innerHTML);
+                });
 
                 // Add event listeners to toggle a class on the parent frame for focus glow
                 quill.on('selection-change', (range) => {
