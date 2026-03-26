@@ -447,7 +447,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function clearSelection() { selectedObjectId = null; elements.assetContextMenu.classList.add('hidden'); }
     
     function handleToolSwitch(newTool) {
-        console.log(`Switching to tool: ${newTool}`);
         currentTool = newTool;
         Object.entries(elements.toolPanels).forEach(([key, panel]) => {
             if (panel) {
@@ -1019,10 +1018,8 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- Initialization ---
     async function initialize() {
-        console.log("Initializing Map Maker...");
         try {
             state.loadApiKey();
-            if (state.apiKey) console.log("API Key loaded.");
             
             const [terrainsRes, assetsRes] = await Promise.all([ fetch('../assets/data/terrains.json'), fetch('../assets/data/assets.json') ]);
             if (!terrainsRes.ok || !assetsRes.ok) throw new Error("Network response was not ok.");
