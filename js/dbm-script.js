@@ -7,6 +7,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
 import { getFirestore, doc, onSnapshot, collection, addDoc, deleteDoc, updateDoc, getDocs, getDoc, setDoc, setLogLevel, serverTimestamp, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 import { categoryConfig } from '../js/category-config.js';
+import * as formLogic from './form-logic.js';
 
 // --- Firebase Configuration ---
 const firebaseConfig = {
@@ -523,31 +524,15 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 function getFormDataObject(formElement) {
-    const form = formElement || document.getElementById('entry-form');
-    if (!form) return {};
-    const formData = new FormData(form);
-    const data = {};
-    for (let [key, value] of formData.entries()) {
-        if (data[key]) {
-            if (!Array.isArray(data[key])) {
-                data[key] = [data[key]];
-            }
-            data[key].push(value);
-        } else {
-            data[key] = value;
-        }
-    }
-    return data;
+    return formLogic.getFormDataObject(formElement || document.getElementById('entry-form'), window.FormData);
 }
 
 function getFormState(form) {
-    return JSON.stringify(getFormDataObject(form));
+    return formLogic.getFormState(form, window.FormData);
 }
 
 function isFormDirty() {
-    if (!entryModal || entryModal.classList.contains('hidden')) return false;
-    if (appState.initialFormState === null) return false;
-    return appState.initialFormState !== getFormState(document.getElementById('entry-form'));
+    return formLogic.isFormDirty(entryModal, appState.initialFormState, document.getElementById('entry-form'), window.FormData);
 }
 
 function handleManageClick(sourceKey) {
