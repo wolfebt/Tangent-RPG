@@ -232,17 +232,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!layer.objects) return;
         layer.objects.forEach(obj => {
             if (obj.isGmOnly && !isGmViewActive) return;
-            const [category, subCategory, assetId] = obj.assetId.split('.');
-            const assetData = state.assetManifest[category]?.[subCategory]?.[assetId];
-            if (assetData) {
-                const img = new Image();
-                img.src = assetData.src;
+            const img = assetCache[obj.assetId];
+            if (img) {
                 targetCtx.save();
                 targetCtx.translate(obj.x, obj.y);
                 targetCtx.rotate(obj.rotation * Math.PI / 180);
                 targetCtx.scale(obj.scale, obj.scale);
                 if (obj.isGmOnly) targetCtx.globalAlpha = 0.5;
-                targetCtx.drawImage(asset, -asset.width / 2, -asset.height / 2);
+                targetCtx.drawImage(img, -img.width / 2, -img.height / 2);
                 targetCtx.restore();
             }
         });
@@ -285,11 +282,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const selection = getSelectedObject();
             if (selection) {
                 const { object } = selection;
-                const [category, subCategory, assetId] = object.assetId.split('.');
-                const assetData = state.assetManifest[category]?.[subCategory]?.[assetId];
-                if (assetData) {
-                    const img = new Image();
-                    img.src = assetData.src;
+                const img = assetCache[object.assetId];
+                if (img) {
                     const w = (img.width * object.scale) + 10;
                     const h = (img.height * object.scale) + 10;
                     uiCtx.save();
@@ -318,11 +312,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         if (currentTool === 'object' && selectedObjectAsset) {
-            const [category, subCategory, assetId] = selectedObjectAsset.split('.');
-            const assetData = state.assetManifest[category]?.[subCategory]?.[assetId];
-            if (assetData) {
-                const img = new Image();
-                img.src = assetData.src;
+            const img = assetCache[selectedObjectAsset];
+            if (img) {
                 uiCtx.globalAlpha = 0.6;
                 const maxDim = Math.max(img.width, img.height);
                 const previewScale = (squareSize / maxDim) * 0.9;
@@ -809,24 +800,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
             case 'object': 
                 if (eventType === 'start' && selectedObjectAsset) {
-                    const [category, subCategory, assetId] = selectedObjectAsset.split('.');
-                    const assetData = state.assetManifest[category]?.[subCategory]?.[assetId];
-                    if (!assetData) return;
+                    const img = assetCache[selectedObjectAsset];
+                    if (!img) return;
 
-                    const img = new Image();
-                    img.src = assetData.src;
-                    img.onload = () => {
-                        const maxDim = Math.max(img.width, img.height);
-                        const initialScale = (squareSize / maxDim) * 0.9;
-                        activeLayer.objects.push({
-                            id: `obj_${Date.now()}`,
-                            assetId: selectedObjectAsset,
-                            x: mouseWorldPos.x, y: mouseWorldPos.y,
-                            rotation: 0, scale: initialScale,
-                            isGmOnly: false
-                        });
-                        markLayerAsDirty(activeLayerId);
-                    };
+                    const maxDim = Math.max(img.width, img.height);
+                    const initialScale = (squareSize / maxDim) * 0.9;
+                    activeLayer.objects.push({
+                        id: `obj_${Date.now()}`,
+                        assetId: selectedObjectAsset,
+                        x: mouseWorldPos.x, y: mouseWorldPos.y,
+                        rotation: 0, scale: initialScale,
+                        isGmOnly: false
+                    });
+                    markLayerAsDirty(activeLayerId);
                 }
                 break;
             case 'select': 
@@ -840,15 +826,12 @@ document.addEventListener('DOMContentLoaded', () => {
         let foundObject = null;
         for (const layer of [...activeMap.layers].reverse()) {
             for (const obj of [...layer.objects].reverse()) {
-                const [category, subCategory, assetId] = obj.assetId.split('.');
-                const assetData = state.assetManifest[category]?.[subCategory]?.[assetId];
-                if (assetData) {
-                    const img = new Image();
-                    img.src = assetData.src;
+                const img = assetCache[obj.assetId];
+                if (img) {
                     const dx = worldX - obj.x;
                     const dy = worldY - obj.y;
                     const dist = Math.sqrt(dx*dx + dy*dy);
-                    if (dist < (Math.max(asset.width, asset.height) * obj.scale) / 2) {
+                    if (dist < (Math.max(img.width, img.height) * obj.scale) / 2) {
                         foundObject = obj;
                         break;
                     }
