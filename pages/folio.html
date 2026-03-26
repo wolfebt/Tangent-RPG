@@ -340,12 +340,14 @@
         const auth = getAuth(app);
         const db = getFirestore(app);
         const appId = typeof __app_id !== 'undefined' ? __app_id : firebaseConfig.projectId;
+        const OWNER_UID = "09bdwApxw5UZ9BQTo7LXXdSsqx13";
 
 
         // --- Application State ---
         const appState = {
             userId: null,
             isAnonymous: true,
+            userRole: 'guest',
             authReady: false,
             initialFormState: null,
             confirmCallback: null,
@@ -2860,6 +2862,21 @@
                 // User is signed in (either newly or already).
                 appState.userId = user.uid;
                 appState.isAnonymous = user.isAnonymous;
+
+                if (user.isAnonymous) {
+                    appState.userRole = 'guest';
+                } else if (user.uid === OWNER_UID) {
+                    appState.userRole = 'owner';
+                } else {
+                    const roleDocRef = doc(db, "user_roles", user.uid);
+                    try {
+                        const roleDoc = await getDoc(roleDocRef);
+                        appState.userRole = (roleDoc.exists() && roleDoc.data().role) ? roleDoc.data().role : 'contributor';
+                    } catch (e) {
+                        console.error("Error fetching user role, defaulting to contributor.", e);
+                        appState.userRole = 'contributor';
+                    }
+                }
                 
                 if (!appState.authReady) {
                     appState.authReady = true;
@@ -2868,10 +2885,10 @@
 
                 if (!appState.appInitialized) {
                     // This block runs ONLY ONCE per page load.
+                    appState.appInitialized = true;
                     await cacheAllData();
                     renderPersonaFolioView(document.getElementById('folio-container'), {});
                     setupGlobalEventListeners();
-                    appState.appInitialized = true;
                 }
                 
                 updateUIAfterAuthChange();
@@ -2880,6 +2897,7 @@
                 // No user is signed in.
                 appState.userId = null;
                 appState.isAnonymous = true;
+                appState.userRole = 'guest';
                 
                 if (appState.appInitialized) {
                     // The app was already running, so this is a logout.
@@ -2897,6 +2915,10 @@
                     } catch (error) {
                         console.error("Authentication failed:", error);
                         showCustomAlert("Could not connect to the authentication service.");
+                        if (!appState.authReady) {
+                            appState.authReady = true;
+                            authReadyPromiseResolver();
+                        }
                     }
                 }
             }
