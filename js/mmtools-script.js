@@ -377,7 +377,18 @@ document.addEventListener('DOMContentLoaded', () => {
         activeMap.layers.forEach(layer => {
             const item = document.createElement('div');
             item.className = `layer-item ${layer.id === activeLayerId ? 'active' : ''}`;
-            item.innerHTML = `<span class="layer-label">${layer.name}</span> <button>${layer.visible ? 'V' : 'H'}</button>`;
+
+            const label = document.createElement('span');
+            label.className = 'layer-label';
+            label.textContent = layer.name;
+
+            const visibilityBtn = document.createElement('button');
+            visibilityBtn.textContent = layer.visible ? 'V' : 'H';
+
+            item.appendChild(label);
+            item.appendChild(document.createTextNode(' '));
+            item.appendChild(visibilityBtn);
+
             item.onclick = () => setActiveLayer(layer.id);
             elements.layerList.appendChild(item);
         });
@@ -541,7 +552,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const usedAssets = new Set();
         activeMap.layers.forEach(l => l.objects.forEach(o => usedAssets.add(o.assetId)));
         usedAssets.forEach(id => {
-            elements.mapKeyContent.innerHTML += `<p>${state.assetManifest[id]?.name || 'Unknown Asset'}</p>`;
+            const p = document.createElement('p');
+            p.textContent = state.assetManifest[id]?.name || 'Unknown Asset';
+            elements.mapKeyContent.appendChild(p);
         });
     }
 
@@ -621,7 +634,18 @@ document.addEventListener('DOMContentLoaded', () => {
         Object.entries(state.terrains).forEach(([id, terrain]) => {
             const item = document.createElement('div');
             item.className = 'item-container';
-            item.innerHTML = `<div class="texture-swatch" style="background-color:${terrain.color};"></div><span class="item-label">${terrain.name}</span>`;
+
+            const swatch = document.createElement('div');
+            swatch.className = 'texture-swatch';
+            swatch.style.backgroundColor = terrain.color;
+
+            const label = document.createElement('span');
+            label.className = 'item-label';
+            label.textContent = terrain.name;
+
+            item.appendChild(swatch);
+            item.appendChild(label);
+
             item.onclick = () => { selectedTerrain = id; document.querySelectorAll('#terrainSelector .item-container').forEach(i => i.classList.remove('active')); item.classList.add('active'); };
             elements.terrainSelector.appendChild(item);
         });
@@ -656,7 +680,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     const fullId = `${category}.${subCategory}.${assetId}`;
                     const item = document.createElement('div');
                     item.className = 'item-container';
-                    item.innerHTML = `<div class="object-swatch"><img src="${asset.src}"></div><span class="item-label">${asset.name}</span>`;
+
+                    const swatch = document.createElement('div');
+                    swatch.className = 'object-swatch';
+                    const img = document.createElement('img');
+                    img.src = asset.src;
+                    swatch.appendChild(img);
+
+                    const label = document.createElement('span');
+                    label.className = 'item-label';
+                    label.textContent = asset.name;
+
+                    item.appendChild(swatch);
+                    item.appendChild(label);
+
                     item.onclick = () => {
                         selectedObjectAsset = fullId;
                         document.querySelectorAll('#objectSelector .item-container').forEach(i => i.classList.remove('active'));
