@@ -341,11 +341,15 @@
         const db = getFirestore(app);
         const appId = typeof __app_id !== 'undefined' ? __app_id : firebaseConfig.projectId;
 
+        // --- Role-Based Access Control (RBAC) ---
+        const OWNER_UID = "09bdwApxw5UZ9BQTo7LXXdSsqx13";
+
 
         // --- Application State ---
         const appState = {
             userId: null,
             isAnonymous: true,
+            userRole: 'guest',
             authReady: false,
             initialFormState: null,
             confirmCallback: null,
@@ -2860,6 +2864,28 @@
                 // User is signed in (either newly or already).
                 appState.userId = user.uid;
                 appState.isAnonymous = user.isAnonymous;
+
+                if (user.isAnonymous) {
+                    appState.userRole = 'guest';
+                } else if (user.uid === OWNER_UID) {
+                    appState.userRole = 'owner';
+                } else {
+                    // Check for a role in Firestore, default to 'contributor'
+                    const roleDocRef = doc(db, "user_roles", user.uid);
+                    try {
+                        const roleDoc = await getDoc(roleDocRef);
+                        if (roleDoc.exists() && roleDoc.data().role) {
+                            appState.userRole = roleDoc.data().role;
+                        } else {
+                            appState.userRole = 'contributor';
+                            // Optional: Create the role document for new users
+                            await setDoc(roleDocRef, { role: 'contributor', email: user.email });
+                        }
+                    } catch (e) {
+                        console.error("Error fetching user role, defaulting to contributor.", e);
+                        appState.userRole = 'contributor';
+                    }
+                }
                 
                 if (!appState.authReady) {
                     appState.authReady = true;
@@ -2868,10 +2894,14 @@
 
                 if (!appState.appInitialized) {
                     // This block runs ONLY ONCE per page load.
-                    await cacheAllData();
-                    renderPersonaFolioView(document.getElementById('folio-container'), {});
-                    setupGlobalEventListeners();
-                    appState.appInitialized = true;
+                    appState.appInitialized = true; // Set early to prevent race conditions
+                    try {
+                        await cacheAllData();
+                        renderPersonaFolioView(document.getElementById('folio-container'), {});
+                        setupGlobalEventListeners();
+                    } catch (error) {
+                         console.error("Initialization Error:", error);
+                    }
                 }
                 
                 updateUIAfterAuthChange();
@@ -2880,11 +2910,13 @@
                 // No user is signed in.
                 appState.userId = null;
                 appState.isAnonymous = true;
+                appState.userRole = 'guest';
                 
                 if (appState.appInitialized) {
                     // The app was already running, so this is a logout.
                     // Render an empty sheet. The listeners will persist.
                     renderPersonaFolioView(document.getElementById('folio-container'), {});
+                    updateUIAfterAuthChange();
                 } else {
                     // The app has not run yet, so this is the initial state.
                     // Try to sign in anonymously. This will re-trigger onAuthStateChanged.
