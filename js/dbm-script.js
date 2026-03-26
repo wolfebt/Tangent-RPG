@@ -955,12 +955,10 @@ async function getCollectionOptions(collectionName) {
     if (!appState.authReady) return [];
     if (collectionName === 'all_equipment') {
         const equipmentTypes = ['armoring', 'weaponry', 'mecha', 'gear'];
-        let allOptions = [];
-        for (const type of equipmentTypes) {
+        return Promise.all(equipmentTypes.map(async (type) => {
             const options = await getCollectionOptions(type);
-            allOptions.push({ label: type.toUpperCase(), options });
-        }
-        return allOptions;
+            return { label: type.toUpperCase(), options };
+        }));
     }
     if (collectionName === 'skills_meta') {
         const allSkills = await getCollectionOptions('skills');
