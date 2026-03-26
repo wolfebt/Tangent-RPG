@@ -211,3 +211,7 @@ function saveModalState() {
     }
     modalElement.classList.add('hidden');
 }
+
+export function getCurrentModalState() {
+    return currentModalState;
+}
