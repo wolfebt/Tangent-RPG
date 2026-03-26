@@ -692,7 +692,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 outlineOutput.innerHTML = '';
                 treatmentOutput.innerHTML = '';
                 storyboardOutput.innerHTML = '';
-                resetAllToolForms();
                 showStatus("New project started.");
                 closeModal('project');
             }
@@ -1082,18 +1081,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        function initSceneBuilder() {
-            // Placeholder for scene builder logic
-        }
-
-        function initSettingTool() {
-            // Placeholder for setting tool logic
-        }
-
-        function resetAllToolForms() {
-            // Placeholder for reset logic
-        }
-
         function initToolInputs() {
             document.querySelectorAll('textarea.tool-input').forEach(textarea => {
                 autoResizeTextarea({ target: textarea });
@@ -1101,17 +1088,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        function initToolForms() {
-            // Placeholder for form initialization
-        }
-
         loadApiKey();
         initStoryWeaver();
         initCharacterTool();
-        initSceneBuilder();
-        initSettingTool();
         initToolInputs();
-        initToolForms();
         loadStateFromLocalStorage();
 
         // Final UI setup
