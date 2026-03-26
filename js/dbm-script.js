@@ -478,7 +478,6 @@ onAuthStateChanged(auth, async (user) => {
                             navigatedFromSession = true;
                         } else {
                             // The saved category is invalid, so clear session and load default
-                            console.warn(`Invalid category '${categoryKey}' found in session storage. Clearing.`);
                             sessionStorage.clear();
                         }
                     } catch (e) {
