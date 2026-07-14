@@ -211,3 +211,17 @@ function saveModalState() {
     }
     modalElement.classList.add('hidden');
 }
+
+export function getCurrentModalStateForTesting() {
+    return {
+        db,
+        getCollectionOptions,
+        modalElement,
+        modalTitle,
+        availableList,
+        searchInput,
+        selectionListsContainer,
+        saveBtn,
+        cancelBtn
+    };
+}
