@@ -1733,12 +1733,12 @@ async function openModal(collectionKey, docId = null, data = {}, isEditMode = fa
     }
 
 
-    for (const fieldKey of Object.keys(config.fields)) {
+    await Promise.all(Object.keys(config.fields).map(async (fieldKey) => {
         const fieldConfig = config.fields[fieldKey];
         if (fieldConfig.type === 'json_list' && finalEditMode) {
             await setupJsonListEditor(fieldKey, fieldConfig);
         }
-    }
+    }));
 
     if (collectionKey === 'modifier' || collectionKey === 'prerequisite') {
         const aspectSelect = formFieldsContainer.querySelector('#aspect');
