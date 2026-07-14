@@ -1,4 +1,6 @@
 // Shared script for visual-aidv2.html and writer-aidv2.html
+const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent';
+const IMAGEN_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict';
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -205,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
         async function callGeminiAPI_va(prompt, loaderElement) {
             if (loaderElement) loaderElement.classList.remove('hidden');
             try {
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${userApiKey_va}`;
+                const apiUrl = `${GEMINI_API_URL}?key=${userApiKey_va}`;
                 const payload = { contents: [{ parts: [{ text: prompt }] }] };
                 const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                 if (response.ok) {
@@ -234,7 +236,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return null;
             }
             try {
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${userApiKey_va}`;
+                const apiUrl = `${IMAGEN_API_URL}?key=${userApiKey_va}`;
                 const payload = {
                     instances: [{ prompt: positivePrompt, negativePrompt: negativePrompt }],
                     parameters: { "sampleCount": 1 }
@@ -892,7 +894,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (loaderElement) loaderElement.classList.remove('hidden');
             for (let i = 0, delay = 1000; i < 3; i++, delay *= 2) {
                 try {
-                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${userApiKey}`, {
+                    const response = await fetch(`${GEMINI_API_URL}?key=${userApiKey}`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
@@ -932,7 +934,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return null;
             }
             try {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${userApiKey}`, {
+                const response = await fetch(`${IMAGEN_API_URL}?key=${userApiKey}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({

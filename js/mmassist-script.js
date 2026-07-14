@@ -1,6 +1,9 @@
 // Version 8.0 - Enhanced error handling and UI feedback for AI functions.
 import * as state from './state.js';
 
+const IMAGEN_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict';
+const GEMINI_IMAGE_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent';
+
 document.addEventListener('DOMContentLoaded', () => {
     // --- UI Elements ---
     const initialPromptInput = document.getElementById('ai-prompt-initial');
@@ -82,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
         currentAiImageBase64 = null;
         const fullPrompt = buildFullPrompt(userPrompt);
         const payload = { instances: [{ prompt: fullPrompt }], parameters: { "sampleCount": 1 } };
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${state.apiKey}`;
+        const apiUrl = `${IMAGEN_API_URL}?key=${state.apiKey}`;
 
         const result = await handleApiCall(apiUrl, payload, generateBtn);
 
@@ -110,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
             contents: [{ parts: [ { text: userPrompt }, { inlineData: { mimeType: "image/png", data: currentAiImageBase64 } } ] }],
             generationConfig: { responseModalities: ['IMAGE'] },
         };
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${state.apiKey}`;
+        const apiUrl = `${GEMINI_IMAGE_API_URL}?key=${state.apiKey}`;
         
         const result = await handleApiCall(apiUrl, payload, updateBtn);
 

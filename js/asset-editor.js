@@ -1,6 +1,8 @@
 // Version 14.0 - Improved AI prompt engineering and saving logic.
 import * as state from './state.js';
 
+const IMAGEN_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict';
+
 document.addEventListener('DOMContentLoaded', () => {
     // --- DOM ELEMENTS ---
     const assetEditorOverlay = document.getElementById('asset-editor-overlay');
@@ -138,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const payload = { instances: [{ prompt: fullPrompt }], parameters: { "sampleCount": 1 } };
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${state.apiKey}`;
+            const apiUrl = `${IMAGEN_API_URL}?key=${state.apiKey}`;
 
             const response = await fetch(apiUrl, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)

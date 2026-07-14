@@ -1,4 +1,7 @@
 // Wolfe.BT@TangentLLC
+const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent';
+const IMAGEN_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict';
+
 document.addEventListener('DOMContentLoaded', () => {
     if (document.title.includes("Writer AId")) {
         let userApiKey = '';
@@ -380,7 +383,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (loaderElement) loaderElement.classList.remove('hidden');
             for (let i = 0, delay = 1000; i < 3; i++, delay *= 2) {
                 try {
-                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${userApiKey}`, {
+                    const response = await fetch(`${GEMINI_API_URL}?key=${userApiKey}`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
@@ -420,7 +423,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return null;
             }
             try {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${userApiKey}`, {
+                const response = await fetch(`${IMAGEN_API_URL}?key=${userApiKey}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
