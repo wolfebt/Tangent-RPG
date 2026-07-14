@@ -807,16 +807,29 @@ function renderGuideView(container) {
     `;
 }
 
-async function renderWikiDirectory(container, entries, parent = null, level = 0) {
+async function renderWikiDirectory(container, entries, parent = null, level = 0, entriesByParent = null) {
     if (!container) return;
+
+    if (!entriesByParent) {
+        entriesByParent = new Map();
+        entries.forEach(entry => {
+            const p = entry.parent || null;
+            if (!entriesByParent.has(p)) entriesByParent.set(p, []);
+            entriesByParent.get(p).push(entry);
+        });
+        for (const children of entriesByParent.values()) {
+            children.sort((a, b) => (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name));
+        }
+    }
+
     const ul = document.createElement('ul');
     ul.className = `space-y-1 ${level > 0 ? 'pl-4' : ''}`;
 
-    const children = entries.filter(entry => (entry.parent || null) === parent).sort((a, b) => (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name));
+    const children = entriesByParent.get(parent) || [];
 
     for (const entry of children) {
         const li = document.createElement('li');
-        const hasChildren = entries.some(e => e.parent === entry.name);
+        const hasChildren = entriesByParent.has(entry.name);
 
         let arrowHtml = `<span class="inline-block w-6"></span>`;
         if (hasChildren) {
@@ -835,7 +848,7 @@ async function renderWikiDirectory(container, entries, parent = null, level = 0)
             const childrenContainer = document.createElement('div');
             childrenContainer.id = `children-${entry.id}`;
             childrenContainer.style.display = 'none';
-            await renderWikiDirectory(childrenContainer, entries, entry.name, level + 1);
+            await renderWikiDirectory(childrenContainer, entries, entry.name, level + 1, entriesByParent);
             li.appendChild(childrenContainer);
 
             link.addEventListener('click', (e) => {
@@ -969,14 +982,25 @@ async function getCollectionOptions(collectionName) {
     }
     if (collectionName === 'rules_codex') {
         const allEntries = appState.wikiEntries.filter(entry => entry.id !== appState.editingDocId);
+        const entriesByParent = new Map();
+        allEntries.forEach(entry => {
+            const p = entry.parent || null;
+            if (!entriesByParent.has(p)) entriesByParent.set(p, []);
+            entriesByParent.get(p).push(entry);
+        });
+        for (const children of entriesByParent.values()) {
+            children.sort((a, b) => (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name));
+        }
 
         function buildCodexTree(parentName, level) {
-            const children = allEntries.filter(entry => (entry.parent || null) === parentName);
+            const children = entriesByParent.get(parentName) || [];
             let result = [];
-            children.sort((a, b) => (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name));
             for (const child of children) {
                 result.push({ name: child.name, id: child.id, level: level });
-                result = result.concat(buildCodexTree(child.name, level + 1));
+                const childResults = buildCodexTree(child.name, level + 1);
+                for (const r of childResults) {
+                    result.push(r);
+                }
             }
             return result;
         }
