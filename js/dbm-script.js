@@ -25,6 +25,23 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+// --- Security Helpers ---
+function sanitize(html) {
+    if (!html) return '';
+    if (typeof window !== 'undefined' && window.DOMPurify) {
+        return window.DOMPurify.sanitize(html, {
+            ADD_ATTR: ['data-linked-id', 'data-linked-name', 'target'],
+            FORBID_TAGS: ['style', 'script', 'iframe', 'object', 'embed']
+        });
+    }
+
+    // Fail-secure fallback: if DOMPurify is not available, HTML-encode the string
+    console.warn('DOMPurify not found. Falling back to basic text encoding.');
+    const div = document.createElement('div');
+    div.textContent = html;
+    return div.innerHTML;
+}
+
 // --- Application State ---
 const appState = {
     userId: null,
@@ -904,7 +921,7 @@ async function displayWikiEntry(docId) {
             }
 
             // Parse for [[...]] links after assembling the raw HTML
-            wikiBody.innerHTML = parseWikiLinks(contentHtml);
+            wikiBody.innerHTML = sanitize(parseWikiLinks(contentHtml));
             appState.currentWikiEntryId = docId;
 
             const canEdit = hasPermission('edit', entry);
@@ -1335,22 +1352,26 @@ window.openUnifiedSelectorModal = openUnifiedSelectorModal;
 // --- Form Field Creation Helpers ---
 
 function createTextField(fieldKey, savedValue, isEditMode) {
-    const readonlyAttr = isEditMode ? '' : 'readonly';
-    const displayClass = isEditMode ? '' : 'display-only-input';
-    return `<input type="text" id="${fieldKey}" name="${fieldKey}" value="${savedValue}" class="global-form-input ${displayClass}" ${readonlyAttr}>`;
+    if (!isEditMode) {
+        return `<div class="global-form-input display-only-input">${sanitize(String(savedValue))}</div>`;
+    }
+    const safeValue = String(savedValue || '').replace(/"/g, '&quot;');
+    return `<input type="text" id="${fieldKey}" name="${fieldKey}" value="${safeValue}" class="global-form-input">`;
 }
 
 function createNumberField(fieldKey, savedValue, isEditMode) {
-    const readonlyAttr = isEditMode ? '' : 'readonly';
-    const displayClass = isEditMode ? '' : 'display-only-input';
-    return `<input type="number" id="${fieldKey}" name="${fieldKey}" value="${savedValue || 0}" class="global-form-input ${displayClass}" ${readonlyAttr}>`;
+    if (!isEditMode) {
+        return `<div class="global-form-input display-only-input">${sanitize(String(savedValue || 0))}</div>`;
+    }
+    const safeValue = String(savedValue || 0).replace(/"/g, '&quot;');
+    return `<input type="number" id="${fieldKey}" name="${fieldKey}" value="${safeValue}" class="global-form-input">`;
 }
 
 function createTextareaField(fieldKey, savedValue, isEditMode, collectionKey) {
     if (!isEditMode) {
         const content = collectionKey === 'rules_codex' ? parseWikiLinks(savedValue || '') : savedValue;
         const proseClass = collectionKey === 'rules_codex' ? 'prose prose-invert max-w-none' : '';
-        return `<div class="global-form-input display-only-input p-2 overflow-auto ${proseClass}" style="min-height: 3rem;">${content}</div>`;
+        return `<div class="global-form-input display-only-input p-2 overflow-auto ${proseClass}" style="min-height: 3rem;">${sanitize(content)}</div>`;
     }
 
     if (collectionKey === 'rules_codex') {
@@ -1381,7 +1402,7 @@ function createRadioField(fieldKey, fieldConfig, savedValue, isEditMode) {
     const options = fieldConfig.options || [];
     const valueToSelect = (savedValue === '' && fieldKey === 'modifier_type') ? 'constant' : savedValue;
     if (!isEditMode) {
-        return `<div class="global-form-input display-only-input">${(valueToSelect || '').toUpperCase()}</div>`;
+        return `<div class="global-form-input display-only-input">${sanitize(String(valueToSelect || '').toUpperCase())}</div>`;
     }
     const radioHtml = options.map(opt => `
         <label class="flex items-center gap-2">
@@ -1406,7 +1427,7 @@ async function createSelectField(fieldKey, fieldConfig, savedValue, isEditMode) 
 
     if (!isEditMode) {
         const displayValue = options.find(opt => opt.name === savedValue)?.name || savedValue || '';
-        return `<div class="global-form-input display-only-input">${String(displayValue).toUpperCase()}</div>`;
+        return `<div class="global-form-input display-only-input">${sanitize(String(displayValue).toUpperCase())}</div>`;
     }
 
     let optionHtml = '';
@@ -1428,7 +1449,7 @@ async function createMultiselectField(fieldKey, fieldConfig, savedValue, isEditM
 
     if (!isEditMode) {
         const displayValue = savedArray.length > 0 ? savedArray.join(', ').toUpperCase() : 'NONE';
-        return `<div class="global-form-input display-only-input">${displayValue}</div>`;
+        return `<div class="global-form-input display-only-input">${sanitize(displayValue)}</div>`;
     }
 
     if (fieldConfig.source === 'all_equipment') {
@@ -1479,14 +1500,15 @@ function createJsonListField(fieldKey, savedValue, isEditMode) {
                 displayValue = parsed.map(p => `${p.name.toUpperCase()}: ${p.value}`).join(', ');
             }
         } catch (e) { /* display raw string */ }
-        return `<div class="global-form-input display-only-input">${displayValue}</div>`;
+        return `<div class="global-form-input display-only-input">${sanitize(String(displayValue))}</div>`;
     }
+    const safeValue = String(savedValue || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return `<div id="json-list-editor-${fieldKey}" class="p-2 border border-gray-600 rounded-md"></div>
-                                <textarea id="${fieldKey}" name="${fieldKey}" class="hidden">${savedValue}</textarea>`;
+                                <textarea id="${fieldKey}" name="${fieldKey}" class="hidden">${safeValue}</textarea>`;
 }
 
 function createReadonlyTextField(fieldKey, savedValue) {
-    return `<input type="text" id="${fieldKey}" name="${fieldKey}" value="${savedValue || 0}" class="global-form-input cursor-not-allowed display-only-input" readonly>`;
+    return `<div id="${fieldKey}" class="global-form-input cursor-not-allowed display-only-input">${sanitize(String(savedValue || 0))}</div>`;
 }
 
 async function createFormFieldHtml(fieldKey, fieldConfig, savedValue, collectionKey, isEditMode) {
@@ -1497,9 +1519,10 @@ async function createFormFieldHtml(fieldKey, fieldConfig, savedValue, collection
     if (fieldConfig.manageable && isEditMode) {
         // Special rendering for manageable fields in edit mode
         const displayValue = Array.isArray(savedValue) ? savedValue.join(', ') : savedValue;
+        const safeValue = String(savedValue || '').replace(/"/g, '&quot;');
         fieldHtml = `
-            <div id="unified-display-${fieldKey}" class="global-form-input display-only-input mb-2 min-h-[40px]">${displayValue || 'None'}</div>
-            <input type="hidden" id="${fieldKey}" name="${fieldKey}" value="${savedValue || ''}">
+            <div id="unified-display-${fieldKey}" class="global-form-input display-only-input mb-2 min-h-[40px]">${sanitize(String(displayValue || 'None'))}</div>
+            <input type="hidden" id="${fieldKey}" name="${fieldKey}" value="${safeValue}">
             <button type="button" class="btn btn-secondary w-full"
                     onclick="openUnifiedSelectorModal('${fieldKey}', { type: '${fieldConfig.type}', source: '${fieldConfig.source}', label: '${labelText}' }, document.getElementById('${fieldKey}').value, (selection) => {
                         const fieldInput = document.getElementById('${fieldKey}');
