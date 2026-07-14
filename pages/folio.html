@@ -1200,12 +1200,24 @@
                 const remaining = awarded - spent;
                 const name = poolName.toUpperCase();
 
-                skillPoolsContainer.innerHTML += `
-                    <span style="text-align: left; padding-left: .5rem;">${name}</span>
-                    <span>${awarded}</span>
-                    <span>${spent}</span>
-                    <span>${remaining}</span>
-                `;
+                const spanName = document.createElement('span');
+                spanName.style.textAlign = 'left';
+                spanName.style.paddingLeft = '.5rem';
+                spanName.textContent = name;
+
+                const spanAwarded = document.createElement('span');
+                spanAwarded.textContent = awarded;
+
+                const spanSpent = document.createElement('span');
+                spanSpent.textContent = spent;
+
+                const spanRemaining = document.createElement('span');
+                spanRemaining.textContent = remaining;
+
+                skillPoolsContainer.appendChild(spanName);
+                skillPoolsContainer.appendChild(spanAwarded);
+                skillPoolsContainer.appendChild(spanSpent);
+                skillPoolsContainer.appendChild(spanRemaining);
             });
 
             // --- Populate Feature Point Pools ---
@@ -1217,17 +1229,58 @@
                 const remaining = awarded - spent;
                 const name = poolName.toUpperCase();
 
-                featurePoolsContainer.innerHTML += `
-                    <span style="text-align: left; padding-left: .5rem;">${name}</span>
-                    <span>${awarded}</span>
-                    <span>${spent}</span>
-                    <span>${remaining}</span>
-                `;
+                const spanName = document.createElement('span');
+                spanName.style.textAlign = 'left';
+                spanName.style.paddingLeft = '.5rem';
+                spanName.textContent = name;
+
+                const spanAwarded = document.createElement('span');
+                spanAwarded.textContent = awarded;
+
+                const spanSpent = document.createElement('span');
+                spanSpent.textContent = spent;
+
+                const spanRemaining = document.createElement('span');
+                spanRemaining.textContent = remaining;
+
+                featurePoolsContainer.appendChild(spanName);
+                featurePoolsContainer.appendChild(spanAwarded);
+                featurePoolsContainer.appendChild(spanSpent);
+                featurePoolsContainer.appendChild(spanRemaining);
             });
 
 
-            let countersHtml = '<div class="economy-counters" style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--panel-border);">';
-            countersHtml += '<h3>Bonus Point Allocation</h3>';
+            detailsContainer.innerHTML = '';
+
+            const countersDiv = document.createElement('div');
+            countersDiv.className = 'economy-counters';
+            countersDiv.style.marginBottom = '1rem';
+            countersDiv.style.paddingBottom = '1rem';
+            countersDiv.style.borderBottom = '1px solid var(--panel-border)';
+
+            const countersHeader = document.createElement('h3');
+            countersHeader.textContent = 'Bonus Point Allocation';
+            countersDiv.appendChild(countersHeader);
+
+            // Helper for lists
+            const createSectionList = (title, entries) => {
+                const h4 = document.createElement('h4');
+                h4.textContent = title;
+                countersDiv.appendChild(h4);
+                const ul = document.createElement('ul');
+                entries.forEach(entry => {
+                    const li = document.createElement('li');
+                    li.className = 'flex justify-between';
+                    const spanLabel = document.createElement('span');
+                    spanLabel.textContent = entry.label;
+                    const spanValue = document.createElement('span');
+                    spanValue.textContent = entry.value;
+                    li.appendChild(spanLabel);
+                    li.appendChild(spanValue);
+                    ul.appendChild(li);
+                });
+                countersDiv.appendChild(ul);
+            };
             
             // --- Skill Choices Counter ---
             if (bonuses.skillChoiceTotals.total > 0) {
@@ -1242,11 +1295,11 @@
                     }
                 });
                 const remainingSkillChoices = bonuses.skillChoiceTotals.total - skillChoicesMade;
-                countersHtml += `<h4>Skill Choices [${remainingSkillChoices}]</h4><ul>`;
+                const skillEntries = [];
                 for(const source in bonuses.skillChoiceTotals.sources) {
-                    countersHtml += `<li class="flex justify-between"><span>From ${source}</span><span>${bonuses.skillChoiceTotals.sources[source]}</span></li>`;
+                    skillEntries.push({ label: `From ${source}`, value: bonuses.skillChoiceTotals.sources[source] });
                 }
-                countersHtml += `</ul>`;
+                createSectionList(`Skill Choices [${remainingSkillChoices}]`, skillEntries);
             }
 
             // --- Feature Choices Counter ---
@@ -1260,50 +1313,57 @@
                     }
                 });
                 const remainingFeatureChoices = bonuses.featureChoiceTotals.total - featureChoicesMade;
-                countersHtml += `<h4>Feature Choices [${remainingFeatureChoices}]</h4><ul>`;
-                 for(const source in bonuses.featureChoiceTotals.sources) {
-                    countersHtml += `<li class="flex justify-between"><span>From ${source}</span><span>${bonuses.featureChoiceTotals.sources[source]}</span></li>`;
+                const featureEntries = [];
+                for(const source in bonuses.featureChoiceTotals.sources) {
+                    featureEntries.push({ label: `From ${source}`, value: bonuses.featureChoiceTotals.sources[source] });
                 }
-                countersHtml += `</ul>`;
+                createSectionList(`Feature Choices [${remainingFeatureChoices}]`, featureEntries);
             }
 
             // --- Disciplines Counter ---
             const awakenedCount = data.awakened ? data.awakened.length : 0;
             const remainingDisciplines = bonuses.totalDisciplines - awakenedCount;
             if (bonuses.totalDisciplines > 0) {
-                countersHtml += `<h4>Disciplines [${remainingDisciplines}]</h4><ul>`;
-                countersHtml += `<li class="flex justify-between"><span>Total</span><span>${bonuses.totalDisciplines}</span></li>`;
-                countersHtml += `</ul>`;
+                createSectionList(`Disciplines [${remainingDisciplines}]`, [{ label: 'Total', value: bonuses.totalDisciplines }]);
             }
-
 
             // --- Special Abilities Counter ---
             const specialAbilitiesCount = data.special_abilities ? data.special_abilities.length : 0;
             const remainingSpecialAbilities = bonuses.totalSpecialAbilities - specialAbilitiesCount;
             if (bonuses.totalSpecialAbilities > 0) {
-                countersHtml += `<h4>Special Abilities [${remainingSpecialAbilities}]</h4><ul>`;
-                countersHtml += `<li class="flex justify-between"><span>Total</span><span>${bonuses.totalSpecialAbilities}</span></li>`;
-                countersHtml += `</ul>`;
+                createSectionList(`Special Abilities [${remainingSpecialAbilities}]`, [{ label: 'Total', value: bonuses.totalSpecialAbilities }]);
             }
 
-            countersHtml += '</div>';
+            detailsContainer.appendChild(countersDiv);
 
-            let detailsHtml = '<h3>CP & SP Expenditures</h3>';
+            const expendituresHeader = document.createElement('h3');
+            expendituresHeader.textContent = 'CP & SP Expenditures';
+            detailsContainer.appendChild(expendituresHeader);
+
             const categoriesToDisplay = ['Attributes', 'Sub-Attributes', 'Skills', 'Features', 'Disadvantages', 'Special Abilities', 'Awakened'];
             categoriesToDisplay.forEach(category => {
                 const items = economyDetails[category];
                 if (items && items.length > 0) {
-                    detailsHtml += `<h4>${category}</h4><ul>`;
+                    const h4 = document.createElement('h4');
+                    h4.textContent = category;
+                    detailsContainer.appendChild(h4);
+                    const ul = document.createElement('ul');
                     items.forEach(item => {
                         const cost = item.cost > 0 ? `${item.cost} CP` : (item.cost === 0 ? `0 CP` : 'N/A');
                         const valueDisplay = item.value ? ` (Rank ${item.value})` : '';
-                        detailsHtml += `<li class="flex justify-between"><span>${item.name}${valueDisplay}</span><span>${cost}</span></li>`;
+                        const li = document.createElement('li');
+                        li.className = 'flex justify-between';
+                        const spanLabel = document.createElement('span');
+                        spanLabel.textContent = `${item.name}${valueDisplay}`;
+                        const spanCost = document.createElement('span');
+                        spanCost.textContent = cost;
+                        li.appendChild(spanLabel);
+                        li.appendChild(spanCost);
+                        ul.appendChild(li);
                     });
-                    detailsHtml += `</ul>`;
+                    detailsContainer.appendChild(ul);
                 }
             });
-
-            detailsContainer.innerHTML = countersHtml + detailsHtml;
             modal.classList.remove('hidden');
 
             // Add pulsing border to adjusted features
@@ -1733,18 +1793,48 @@
             attacks.forEach((attack, index) => {
                 const row = document.createElement('div');
                 row.className = 'attack-grid';
-                row.innerHTML = `
-                    <input type="text" class="global-form-input" value="${attack.name}" readonly>
-                    <input type="text" class="global-form-input" value="${attack.score}" readonly>
-                    <input type="text" class="global-form-input" value="${attack.damage}" readonly>
-                    <input type="text" class="global-form-input" placeholder="Notes...">
-                    <button type="button" class="action-btn remove-btn-icon">&times;</button>
-                `;
-                row.querySelector('button').addEventListener('click', () => {
+
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.className = 'global-form-input';
+                nameInput.value = attack.name;
+                nameInput.readOnly = true;
+
+                const scoreInput = document.createElement('input');
+                scoreInput.type = 'text';
+                scoreInput.className = 'global-form-input';
+                scoreInput.value = attack.score;
+                scoreInput.readOnly = true;
+
+                const damageInput = document.createElement('input');
+                damageInput.type = 'text';
+                damageInput.className = 'global-form-input';
+                damageInput.value = attack.damage;
+                damageInput.readOnly = true;
+
+                const notesInput = document.createElement('input');
+                notesInput.type = 'text';
+                notesInput.className = 'global-form-input';
+                notesInput.placeholder = 'Notes...';
+                // Note: The original code didn't seem to set value here, but for consistency:
+                if (attack.notes) notesInput.value = attack.notes;
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'action-btn remove-btn-icon';
+                removeBtn.textContent = '×';
+                removeBtn.addEventListener('click', () => {
                     attacks.splice(index, 1);
                     document.getElementById('attacks-data').value = JSON.stringify(attacks);
                     renderAttackRows(attacks);
                 });
+
+                row.appendChild(nameInput);
+                row.appendChild(scoreInput);
+                row.appendChild(damageInput);
+                row.appendChild(notesInput);
+                row.appendChild(removeBtn);
+
                 container.appendChild(row);
             });
         }
@@ -1837,17 +1927,40 @@
             armorList.forEach((armor, index) => {
                 const row = document.createElement('div');
                 row.className = 'armor-grid';
-                row.innerHTML = `
-                    <input type="text" class="global-form-input" value="${armor.name}" readonly>
-                    <input type="text" class="global-form-input" value="${armor.resistance}" readonly>
-                    <input type="text" class="global-form-input" value="${armor.notes}" readonly>
-                    <button type="button" class="action-btn remove-btn-icon">&times;</button>
-                `;
-                row.querySelector('button').addEventListener('click', () => {
+
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.className = 'global-form-input';
+                nameInput.value = armor.name;
+                nameInput.readOnly = true;
+
+                const resistanceInput = document.createElement('input');
+                resistanceInput.type = 'text';
+                resistanceInput.className = 'global-form-input';
+                resistanceInput.value = armor.resistance;
+                resistanceInput.readOnly = true;
+
+                const notesInput = document.createElement('input');
+                notesInput.type = 'text';
+                notesInput.className = 'global-form-input';
+                notesInput.value = armor.notes;
+                notesInput.readOnly = true;
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'action-btn remove-btn-icon';
+                removeBtn.textContent = '×';
+                removeBtn.addEventListener('click', () => {
                     armorList.splice(index, 1);
                     document.getElementById('armor-data').value = JSON.stringify(armorList);
                     renderArmorRows(armorList);
                 });
+
+                row.appendChild(nameInput);
+                row.appendChild(resistanceInput);
+                row.appendChild(notesInput);
+                row.appendChild(removeBtn);
+
                 container.appendChild(row);
             });
         }
@@ -1878,12 +1991,20 @@
                 const row = document.createElement('div');
                 row.className = 'note-row';
 
-                row.innerHTML = `
-                    <input type="text" class="global-form-input note-input" value="${note.text}">
-                    <button type="button" class="action-btn remove-btn-icon">&times;</button>
-                `;
+                const noteInput = document.createElement('input');
+                noteInput.type = 'text';
+                noteInput.className = 'global-form-input note-input';
+                noteInput.value = note.text;
 
-                row.querySelector('input').oninput = () => {
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'action-btn remove-btn-icon';
+                removeBtn.textContent = '×';
+
+                row.appendChild(noteInput);
+                row.appendChild(removeBtn);
+
+                noteInput.oninput = () => {
                     notes[index].text = row.querySelector('input').value;
                     document.getElementById('notes-data').value = JSON.stringify(notes);
                 };
@@ -2355,48 +2476,86 @@
             const previewContent = document.getElementById('preview-content');
             if (!previewContent) return;
 
-            let html = `<h2>${data['char-name'] || 'Unnamed Character'}</h2>`;
-            html += `<p><strong>Concept:</strong> ${data['char-concept'] || 'N/A'}</p>`;
-            html += `<p><strong>Species:</strong> ${data['char-species'] || 'N/A'}</p>`;
-            html += `<p><strong>Occupation:</strong> ${data['char-occu'] || 'N/A'}</p>`;
-            html += `<p><strong>Origin:</strong> ${data['char-origin'] || 'N/A'}</p>`;
-            html += `<p><strong>Faction:</strong> ${data['char-faction'] || 'N/A'}</p>`;
+            previewContent.innerHTML = '';
 
-            html += '<h3>Attributes</h3><ul>';
+            const h2 = document.createElement('h2');
+            h2.textContent = data['char-name'] || 'Unnamed Character';
+            previewContent.appendChild(h2);
+
+            const fields = [
+                { label: 'Concept', key: 'char-concept' },
+                { label: 'Species', key: 'char-species' },
+                { label: 'Occupation', key: 'char-occu' },
+                { label: 'Origin', key: 'char-origin' },
+                { label: 'Faction', key: 'char-faction' }
+            ];
+
+            fields.forEach(field => {
+                const p = document.createElement('p');
+                const strong = document.createElement('strong');
+                strong.textContent = `${field.label}: `;
+                p.appendChild(strong);
+                p.appendChild(document.createTextNode(data[field.key] || 'N/A'));
+                previewContent.appendChild(p);
+            });
+
+            const h3Attr = document.createElement('h3');
+            h3Attr.textContent = 'Attributes';
+            previewContent.appendChild(h3Attr);
+
+            const attrList = document.createElement('ul');
             const attributes = ['strength', 'agility', 'stamina', 'intellect', 'wisdom', 'charisma'];
             attributes.forEach(attr => {
                 const total = document.getElementById(`attr-${attr}-total`)?.value || 0;
-                html += `<li><strong>${attr.charAt(0).toUpperCase() + attr.slice(1)}:</strong> ${total}</li>`;
+                const li = document.createElement('li');
+                const strong = document.createElement('strong');
+                strong.textContent = `${attr.charAt(0).toUpperCase() + attr.slice(1)}: `;
+                li.appendChild(strong);
+                li.appendChild(document.createTextNode(total));
+                attrList.appendChild(li);
             });
-            html += '</ul>';
+            previewContent.appendChild(attrList);
 
-            html += '<h3>Skills</h3><ul>';
+            const h3Skills = document.createElement('h3');
+            h3Skills.textContent = 'Skills';
+            previewContent.appendChild(h3Skills);
+
+            const skillList = document.createElement('ul');
             document.querySelectorAll('.skill-row:not(.header)').forEach(row => {
                 const rank = parseInt(row.querySelector('.skill-rank')?.value) || 0;
                 if (rank > 0) {
                     const skillName = row.querySelector('label')?.textContent || row.querySelector('.skill-name-input')?.value;
                     const total = row.querySelector('.skill-total')?.value || row.querySelector('.spec-total')?.value || 0;
-                    html += `<li><strong>${skillName}:</strong> ${total} (Rank ${rank})</li>`;
+                    const li = document.createElement('li');
+                    const strong = document.createElement('strong');
+                    strong.textContent = `${skillName}: `;
+                    li.appendChild(strong);
+                    li.appendChild(document.createTextNode(`${total} (Rank ${rank})`));
+                    skillList.appendChild(li);
                 }
             });
-            html += '</ul>';
-            
-            const createList = (title, items) => {
+            previewContent.appendChild(skillList);
+
+            const renderSafeList = (title, items) => {
                 if (items && items.length > 0) {
-                    let listHtml = `<h3>${title}</h3><ul>`;
-                    items.forEach(item => listHtml += `<li>${item}</li>`);
-                    listHtml += '</ul>';
-                    return listHtml;
+                    const h3 = document.createElement('h3');
+                    h3.textContent = title;
+                    previewContent.appendChild(h3);
+                    const ul = document.createElement('ul');
+                    items.forEach(item => {
+                        const li = document.createElement('li');
+                        li.textContent = item;
+                        ul.appendChild(li);
+                    });
+                    previewContent.appendChild(ul);
                 }
-                return '';
             };
 
-            html += createList('Features', data.features);
-            html += createList('Disadvantages', data.disadvantages);
-            html += createList('Augmentations', data.augmentations);
-            html += createList('Equipment', data.equipment);
+            renderSafeList('Features', data.features);
+            renderSafeList('Disadvantages', data.disadvantages);
+            renderSafeList('Augmentations', data.augmentations);
+            renderSafeList('Equipment', data.equipment);
 
-            previewContent.innerHTML = html;
             document.getElementById('preview-modal').classList.remove('hidden');
         }
 

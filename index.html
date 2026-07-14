@@ -108,8 +108,24 @@
             if (user) {
                 firebaseuiContainer.classList.add('hidden');
                 navigationMenu.classList.remove('hidden');
-                authContainer.innerHTML = `<div class="flex items-center gap-4"><span class="text-sm text-gray-300">${user.displayName || user.email}</span><button id="logout-trigger-button" class="auth-button">Logout</button></div>`;
-                document.getElementById('logout-trigger-button').addEventListener('click', () => auth.signOut());
+
+                authContainer.innerHTML = '';
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex items-center gap-4';
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'text-sm text-gray-300';
+                nameSpan.textContent = user.displayName || user.email;
+
+                const logoutBtn = document.createElement('button');
+                logoutBtn.id = 'logout-trigger-button';
+                logoutBtn.className = 'auth-button';
+                logoutBtn.textContent = 'Logout';
+                logoutBtn.addEventListener('click', () => auth.signOut());
+
+                wrapper.appendChild(nameSpan);
+                wrapper.appendChild(logoutBtn);
+                authContainer.appendChild(wrapper);
             } else {
                 navigationMenu.classList.add('hidden');
                 firebaseuiContainer.classList.remove('hidden');
