@@ -86,10 +86,6 @@ export const callRpgAssistantV3 = onCall(
         try {
             const aiResponseText = await rpgAssistantFlow.run({ userPrompt, conversationHistory });
 
-            // =================================================================
-            // THE FIX: Explicitly cast the response to a primitive string.
-            // A complex object can log as a string but still fail serialization.
-            // =================================================================
             const responsePayload = {
                 response: `${aiResponseText}`
             };
