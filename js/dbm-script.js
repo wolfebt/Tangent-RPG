@@ -8,6 +8,8 @@ import {
 import { getFirestore, doc, onSnapshot, collection, addDoc, deleteDoc, updateDoc, getDocs, getDoc, setDoc, setLogLevel, serverTimestamp, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
 import { categoryConfig } from '../js/category-config.js';
 
+const EXCLUDED_SIDEBAR_CATEGORIES = new Set(['values', 'secondary_values', 'tertiary_values']);
+
 // --- Firebase Configuration ---
 const firebaseConfig = {
   apiKey: "AIzaSyBA1CC4SXXtWM9UpU1XkAiBFr0RIgrPwGk",
@@ -642,8 +644,7 @@ function renderSidebar(activeCategoryKey) {
     const activeConfig = categoryConfig[activeCategoryKey] || {};
     const activeParentKey = activeConfig.parent || activeCategoryKey;
 
-    const excludedCategories = ['values', 'secondary_values', 'tertiary_values'];
-    const mainCategories = Object.keys(categoryConfig).filter(key => !categoryConfig[key].hideFromMenu && !categoryConfig[key].parent && !excludedCategories.includes(key));
+    const mainCategories = Object.keys(categoryConfig).filter(key => !categoryConfig[key].hideFromMenu && !categoryConfig[key].parent && !EXCLUDED_SIDEBAR_CATEGORIES.has(key));
 
     mainCategories.forEach(key => {
         const config = categoryConfig[key];
