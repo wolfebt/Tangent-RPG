@@ -827,7 +827,10 @@ async function renderWikiDirectory(container, entries, parent = null, level = 0)
         link.href = '#';
         link.dataset.entryId = entry.id;
         link.className = 'flex items-center'; // Make link a flex container for arrow and text
-        link.innerHTML = `${arrowHtml}<span>${entry.name}</span>`;
+        link.innerHTML = arrowHtml;
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = entry.name;
+        link.appendChild(nameSpan);
 
         li.appendChild(link);
 
@@ -904,7 +907,7 @@ async function displayWikiEntry(docId) {
             }
 
             // Parse for [[...]] links after assembling the raw HTML
-            wikiBody.innerHTML = parseWikiLinks(contentHtml);
+            wikiBody.innerHTML = sanitize(parseWikiLinks(contentHtml));
             appState.currentWikiEntryId = docId;
 
             const canEdit = hasPermission('edit', entry);
@@ -1335,9 +1338,10 @@ window.openUnifiedSelectorModal = openUnifiedSelectorModal;
 // --- Form Field Creation Helpers ---
 
 function createTextField(fieldKey, savedValue, isEditMode) {
-    const readonlyAttr = isEditMode ? '' : 'readonly';
-    const displayClass = isEditMode ? '' : 'display-only-input';
-    return `<input type="text" id="${fieldKey}" name="${fieldKey}" value="${savedValue}" class="global-form-input ${displayClass}" ${readonlyAttr}>`;
+    if (!isEditMode) {
+        return `<div id="${fieldKey}" class="global-form-input display-only-input">${sanitize(savedValue || '')}</div>`;
+    }
+    return `<input type="text" id="${fieldKey}" name="${fieldKey}" value="${savedValue}" class="global-form-input">`;
 }
 
 function createNumberField(fieldKey, savedValue, isEditMode) {
@@ -1348,7 +1352,7 @@ function createNumberField(fieldKey, savedValue, isEditMode) {
 
 function createTextareaField(fieldKey, savedValue, isEditMode, collectionKey) {
     if (!isEditMode) {
-        const content = collectionKey === 'rules_codex' ? parseWikiLinks(savedValue || '') : savedValue;
+        const content = collectionKey === 'rules_codex' ? sanitize(parseWikiLinks(savedValue || '')) : sanitize(savedValue || '');
         const proseClass = collectionKey === 'rules_codex' ? 'prose prose-invert max-w-none' : '';
         return `<div class="global-form-input display-only-input p-2 overflow-auto ${proseClass}" style="min-height: 3rem;">${content}</div>`;
     }
@@ -2260,6 +2264,25 @@ function hideUnsavedChangesModal() {
 }
 function showError(message) { errorMessage.textContent = message.toUpperCase(); errorModal.classList.remove('hidden'); }
 function hideErrorModal() { errorModal.classList.add('hidden'); }
+
+/**
+ * Sanitizes HTML content using DOMPurify with a fallback.
+ * @param {string} html - The raw HTML string to sanitize.
+ * @returns {string} - The sanitized HTML.
+ */
+function sanitize(html) {
+    if (!html) return '';
+    if (typeof DOMPurify !== 'undefined') {
+        return DOMPurify.sanitize(html, {
+            ADD_ATTR: ['data-linked-id', 'data-linked-name', 'target'],
+            FORBID_TAGS: ['style', 'script', 'iframe', 'object', 'embed'],
+        });
+    }
+    // Defensive fallback: if DOMPurify isn't loaded, escape HTML to prevent XSS
+    const div = document.createElement('div');
+    div.textContent = html;
+    return div.innerHTML;
+}
 
 function parseWikiLinks(text) {
     if (!text) return '';
